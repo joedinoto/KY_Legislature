@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.spyderproject/
+.spyproject/
+.ipynb_checkpoints/
+
+# Ignore raw zip archives and unrelated shapefiles locally
+shapefiles/*
+!shapefiles/ky_house_500k_3089.parquet
+!shapefiles/ky_senate_500k_3089.parquet
+!shapefiles/ky_cd_500k_3089.parquet
