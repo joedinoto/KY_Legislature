@@ -9,6 +9,7 @@
     const partySelect = document.getElementById("ten-party");
     const sortSelect = document.getElementById("ten-sort");
     const switchOnlyCb = document.getElementById("ten-switch-only");
+    const leaderOnlyCb = document.getElementById("ten-leader-only");
     const tbody = document.getElementById("ten-tbody");
     const countLabel = document.getElementById("ten-count-label");
     const axisHeader = document.getElementById("ten-axis-header");
@@ -60,7 +61,6 @@
         return (years / SPAN) * 100;
     }
 
-    // Build top year ruler ticks
     tickYears.forEach(y => {
         const tick = document.createElement("span");
         tick.className = "ten-axis-tick";
@@ -75,6 +75,7 @@
         const party = partySelect.value;
         const sortMode = sortSelect.value;
         const switchOnly = switchOnlyCb.checked;
+        const leaderOnly = leaderOnlyCb ? leaderOnlyCb.checked : false;
         const gType = groupTypeSelect.value;
         const gName = groupNameSelect.value;
 
@@ -82,6 +83,7 @@
             if (chamber !== "ALL" && m.chamber !== chamber) return false;
             if (party !== "ALL" && !m.party.includes(party)) return false;
             if (switchOnly && !m.switched_chamber) return false;
+            if (leaderOnly && !m.has_leadership) return false;
 
             if (gType !== "ALL" || gName !== "ALL") {
                 const memberGroups = m.groups || {};
@@ -131,15 +133,38 @@
             tr.className = "ten-row";
 
             const pClass = m.party.includes("Republican") ? "rep" : "dem";
-            const switchTag = m.switched_chamber ? `<span class="ten-switch-badge" title="Served in both House and Senate">Switched</span>` : "";
             const nameHtml = m.profile_url
                 ? `<a href="${m.profile_url}" target="_blank" class="ten-member-name">${m.name}</a>`
                 : `<span class="ten-member-name">${m.name}</span>`;
 
+            const goldStar = m.chamber_leadership
+                ? `<span class="ten-star-gold" title="Chamber Leadership: ${m.chamber_leadership}">&#9733;</span>`
+                : "";
+            const leadPill = m.chamber_leadership
+                ? `<span class="ten-leader-badge">${m.chamber_leadership}</span>`
+                : "";
+
+            // Check if member is Chair / Co-Chair of the currently selected committee or caucus
+            let isSelectedGroupChair = false;
+            if (gName !== "ALL" && m.chair_groups) {
+                if (gType !== "ALL") {
+                    isSelectedGroupChair = (m.chair_groups[gType] || new Array()).includes(gName);
+                } else {
+                    isSelectedGroupChair = Object.values(m.chair_groups).some(arr => arr.includes(gName));
+                }
+            }
+            const silverStar = isSelectedGroupChair
+                ? `<span class="ten-star-silver" title="Chair / Co-Chair of ${gName}">&#9733;</span>`
+                : "";
+
+            const switchTag = m.switched_chamber
+                ? `<span class="ten-switch-badge" title="Served in both House and Senate">Switched</span>`
+                : "";
+
             const tdMember = document.createElement("td");
             tdMember.className = "ten-member-cell";
             tdMember.innerHTML = `
-                <div>${nameHtml}${switchTag}</div>
+                <div>${goldStar}${silverStar}${nameHtml}${leadPill}${switchTag}</div>
                 <div class="ten-meta">${m.chamber} Dist. ${m.district} (${m.party[0]}) &bull; ${m.service_raw}</div>
             `;
 
@@ -154,7 +179,6 @@
             const track = document.createElement("div");
             track.className = "ten-track";
 
-            // Vertical grid lines
             tickYears.forEach(y => {
                 const gl = document.createElement("div");
                 gl.className = "ten-grid-line";
@@ -162,7 +186,6 @@
                 track.appendChild(gl);
             });
 
-            // Render each service segment (opposite chamber = dotted, current chamber = solid)
             m.segments.forEach(seg => {
                 const bar = document.createElement("div");
                 const isOpposite = seg.chamber !== m.chamber;
@@ -189,6 +212,9 @@
     partySelect.addEventListener("change", renderChart);
     sortSelect.addEventListener("change", renderChart);
     switchOnlyCb.addEventListener("change", renderChart);
+    if (leaderOnlyCb) {
+        leaderOnlyCb.addEventListener("change", renderChart);
+    }
 
     groupTypeSelect.addEventListener("change", () => {
         populateGroupNames();

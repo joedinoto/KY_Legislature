@@ -275,4 +275,35 @@ select {
     font-weight: bold;
     margin-left: 4px;
 }
+.ten-leader-badge {
+    display: inline-block;
+    background: #fef08a;
+    color: #854d0e;
+    border: 1px solid #eab308;
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-left: 5px;
+    cursor: help;
+}
+.ten-star-gold {
+    color: #eab308;
+    text-shadow: 0 0 1px #713f12;
+    font-size: 14px;
+    margin-right: 3px;
+    cursor: help;
+    vertical-align: middle;
+}
+.ten-star-silver {
+    color: #94a3b8;
+    text-shadow: 0 0 1px #1e293b;
+    font-size: 14px;
+    margin-right: 4px;
+    cursor: help;
+    vertical-align: middle;
+}
+.ten-bar-current.leader {
+    box-shadow: 0 0 0 2px #eab308, 0 1px 3px rgba(0, 0, 0, 0.25);
+}
 

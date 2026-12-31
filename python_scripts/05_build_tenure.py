@@ -13,6 +13,37 @@ MAPS_DIR = PROJECT_DIR / "maps"
 
 CURRENT_YEAR = 2026
 
+GROUP_COLS = [
+    ("Standing_Committees", "Standing Committees"),
+    ("Caucuses", "Caucuses"),
+    ("Interim_Committees", "Interim Committees"),
+    ("Statutory_Special_Committees", "Statutory / Special"),
+]
+
+CHAMBER_LEADERS_BY_DISTRICT = {
+    ("Senate", 25): "Senate President",
+    ("Senate", 9): "President Pro Tempore",
+    ("Senate", 16): "Majority Floor Leader",
+    ("Senate", 4): "Majority Caucus Chair",
+    ("Senate", 32): "Majority Whip",
+    ("Senate", 33): "Minority Floor Leader",
+    ("Senate", 13): "Minority Caucus Chair",
+    ("Senate", 19): "Minority Whip",
+    ("House", 59): "Speaker of the House",
+    ("House", 80): "Speaker Pro Tempore",
+    ("House", 1): "Majority Floor Leader",
+    ("House", 7): "Majority Caucus Chair",
+    ("House", 33): "Majority Whip",
+    ("House", 43): "Minority Floor Leader",
+    ("House", 75): "Minority Caucus Chair",
+    ("House", 42): "Minority Whip",
+}
+
+def get_chamber_leadership(row, chamber, name):
+    """Returns official House/Senate leadership title by (chamber, district)."""
+    dist = int(row["District"])
+    return CHAMBER_LEADERS_BY_DISTRICT.get((chamber, dist), "")
+
 def expand_end_year(end_str, start_year):
     """Converts 'Present' -> 2026 and 2-digit years ('92', '09', '22') -> full 4-digit years."""
     token = end_str.strip()
@@ -24,18 +55,11 @@ def expand_end_year(end_str, start_year):
         return century + num, False
     return num, False
 
-GROUP_COLS = [
-    ("Standing_Committees", "Standing Committees"),
-    ("Caucuses", "Caucuses"),
-    ("Interim_Committees", "Interim Committees"),
-    ("Statutory_Special_Committees", "Statutory / Special"),
-]
-
 def extract_clean_items(val):
     """Strips '(Chair)' / '(Member)' role suffixes so committee filters match cleanly."""
     if pd.isna(val) or not str(val).strip():
-        return []
-    items = []
+        return list()
+    items = list()
     for part in str(val).split("|"):
         cleaned = re.sub(
             r"\s*\([^)]*(?:Member|Chair|Vice|Ex-Officio)[^)]*\)\s*$",
@@ -47,11 +71,10 @@ def extract_clean_items(val):
             items.append(cleaned)
     return items
 
-
 def parse_service_segments(service_str, fallback_chamber):
     """Parses strings like 'House 1991 - 92, Senate 1993 - 98, Senate 2023 - Present'."""
     if pd.isna(service_str) or not str(service_str).strip():
-        return []
+        return list()
 
     segments = list()
     pattern = re.compile(
@@ -81,12 +104,24 @@ def parse_service_segments(service_str, fallback_chamber):
 
     return segments
 
-GROUP_COLS = [
-    ("Standing_Committees", "Standing Committees"),
-    ("Caucuses", "Caucuses"),
-    ("Interim_Committees", "Interim Committees"),
-    ("Statutory_Special_Committees", "Statutory / Special"),
-]
+def extract_chair_groups(row):
+    """Returns {col: [group_name, ...]} where member is Chair or Co-Chair (excluding Vice Chair)."""
+    chair_map = dict()
+    for col, _ in GROUP_COLS:
+        chaired = list()
+        val = row.get(col)
+        if pd.notna(val) and str(val).strip():
+            for part in str(val).split("|"):
+                text = part.strip()
+                match = re.search(r"\(([^)]*)\)\s*$", text)
+                if match:
+                    role_str = match.group(1).strip()
+                    if re.search(r"\b(?:Co-)?Chair\b", role_str, flags=re.IGNORECASE) and not re.search(r"Vice", role_str, flags=re.IGNORECASE):
+                        group_name = text[: match.start()].strip()
+                        if group_name and group_name not in chaired:
+                            chaired.append(group_name)
+        chair_map[col] = chaired
+    return chair_map
 
 def build_tenure_payload(df):
     members = list()
@@ -120,6 +155,9 @@ def build_tenure_payload(df):
         for col, _ in GROUP_COLS:
             member_groups[col] = extract_clean_items(row.get(col))
 
+        chamber_leadership = get_chamber_leadership(row, chamber, name)
+        chair_groups = extract_chair_groups(row)
+
         members.append({
             "name": name,
             "last_name": last_name,
@@ -135,6 +173,9 @@ def build_tenure_payload(df):
             "current_chamber_years": len(current_chamber_years),
             "switched_chamber": len(chambers_served) > 1,
             "groups": member_groups,
+            "chamber_leadership": chamber_leadership,
+            "chair_groups": chair_groups,
+            "has_leadership": bool(chamber_leadership),
         })
 
     group_options = dict()
@@ -150,7 +191,6 @@ def build_tenure_payload(df):
         "members": members,
         "group_options": group_options,
     }
-
 
 def main():
     df = pd.read_csv(CSV_FILE)
@@ -190,4 +230,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
