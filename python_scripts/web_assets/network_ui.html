@@ -1,64 +1,25 @@
-<div id="net-topbar">
-    <h1>Kentucky General Assembly &mdash; Committee &amp; Caucus Overlap Network</h1>
-    <a href="index.html" class="net-nav-btn">&larr; Back to Geographic District Map</a>
+<div id="bf-top">
+    <h1>Kentucky General Assembly &mdash; BioFabric Committee &amp; Caucus Overlap Explorer</h1>
+    <div class="bf-nav">
+        <a href="index.html">&larr; District Map</a>
+        <a href="tenure.html" style="background:#0d9488;">Tenure Timeline &rarr;</a>
+    </div>
+</div>
+<div id="bf-controls">
+    <label><strong>Min Shared Members:</strong> <input type="range" id="bf-min-shared" min="1" max="15" value="4"> <span id="bf-min-val">4</span></label>
+    <label><input type="checkbox" class="bf-type" value="Standing Committee" checked> Standing</label>
+    <label><input type="checkbox" class="bf-type" value="Caucus" checked> Caucuses</label>
+    <label><input type="checkbox" class="bf-type" value="Interim Committee" checked> Interim</label>
+    <label><input type="checkbox" class="bf-type" value="Statutory / Special"> Statutory/Special</label>
+    <input type="text" id="bf-search" placeholder="Highlight committee or caucus..." style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:4px; width:210px;">
+    <span id="bf-stats" style="margin-left:auto; color:#475569;"></span>
+</div>
+<div id="bf-main">
+    <div id="bf-scroll"><canvas id="bf-canvas"></canvas></div>
+    <div id="bf-inspector">
+        <h3 style="margin-bottom:6px;">BioFabric Edge &amp; Row Inspector</h3>
+        <p style="color:#475569; line-height:1.4;">In <strong>BioFabric</strong>, each committee or caucus is a <strong>horizontal row</strong>, and each shared-membership link is a <strong>vertical line</strong> with square endpoints.<br><br>Click any <strong>row label</strong> or <strong>vertical edge</strong> to inspect the shared legislators.</p>
+        <div id="bf-detail" style="margin-top:12px;"></div>
+    </div>
 </div>
 
-<div id="net-main">
-    <aside id="net-sidebar">
-        <div>
-            <div class="net-section-title">Quick Search (Committee or Caucus)</div>
-            <input type="text" id="net-search" placeholder="Type committee or caucus name..." autocomplete="off">
-            <div id="net-search-results"></div>
-        </div>
-
-        <div>
-            <div class="net-section-title">Included Group Types</div>
-            <label class="net-check-row">
-                <input type="checkbox" class="net-type-cb" value="Standing_Committees" checked>
-                <span class="net-swatch" style="background:#f59e0b;"></span> Standing Committees
-            </label>
-            <label class="net-check-row">
-                <input type="checkbox" class="net-type-cb" value="Caucuses">
-                <span class="net-swatch" style="background:#8b5cf6;"></span> Caucuses
-            </label>
-            <label class="net-check-row">
-                <input type="checkbox" class="net-type-cb" value="Interim_Committees">
-                <span class="net-swatch" style="background:#0d9488;"></span> Interim Committees
-            </label>
-            <label class="net-check-row">
-                <input type="checkbox" class="net-type-cb" value="Statutory_Special_Committees">
-                <span class="net-swatch" style="background:#64748b;"></span> Statutory &amp; Special
-            </label>
-        </div>
-
-        <div>
-            <div class="net-section-title">Minimum Shared Members: <span id="min-shared-val" style="color:#2563eb;">2</span></div>
-            <input type="range" id="min-shared-slider" min="1" max="12" value="2" style="width:100%; cursor:pointer;">
-            <div style="font-size:11px; color:#64748b; margin-top:3px;">
-                Higher values filter out weak links to highlight tight leadership &amp; caucus clusters.
-            </div>
-        </div>
-
-        <div>
-            <div class="net-section-title">Visual Guide</div>
-            <div style="line-height:1.65; color:#475569; font-size:12px;">
-                <div><strong>Node Size:</strong> Total House + Senate members in group</div>
-                <div><strong>Line Thickness:</strong> Number of shared members between groups</div>
-            </div>
-        </div>
-
-        <button id="net-reset-btn" type="button">Reset Selection &amp; Zoom</button>
-    </aside>
-
-    <main id="net-canvas-wrap">
-        <div id="ky-network-canvas"></div>
-        <div id="net-stats-pill">Loading network...</div>
-    </main>
-
-    <aside id="net-inspector">
-        <div class="net-section-title">Committee / Caucus Inspector</div>
-        <div id="insp-content" style="color:#64748b; line-height:1.5;">
-            Click any <strong>committee or caucus node</strong> in the graph to view its House + Senate roster, Chairs, and shared-member connections.
-        </div>
-    </aside>
-</div>
