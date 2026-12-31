@@ -295,33 +295,37 @@
         if (!qInput || !qList) return;
 
         function getAllDistrictLayers() {
-            const seen = new Set();
             const layers = [];
+            const seenNodes = new Set();
+            const seenDistricts = new Set();
 
-            function collectFrom(obj) {
-                if (!obj) return;
-                if (obj.feature && obj.feature.properties && obj.feature.properties.District_Num !== undefined) {
-                    const p = obj.feature.properties;
-                    const uid = `${p.Chamber}_${p.District_Num}`;
-                    if (!seen.has(uid)) {
-                        seen.add(uid);
-                        layers.push(obj);
+            function collectFrom(node) {
+                if (!node || seenNodes.has(node)) return;
+                seenNodes.add(node);
+
+                if (node.feature && node.feature.properties && node.feature.properties.District_Num !== undefined) {
+                    const p = node.feature.properties;
+                    const uid = `${p.Chamber}-${p.District_Num}`;
+                    if (!seenDistricts.has(uid)) {
+                        seenDistricts.add(uid);
+                        layers.push(node);
                     }
-                } else if (typeof obj.eachLayer === "function") {
-                    obj.eachLayer(child => collectFrom(child));
+                } else if (typeof node.eachLayer === "function") {
+                    node.eachLayer(collectFrom);
                 }
             }
 
             for (const key in window) {
                 try {
-                    const val = window[key];
-                    if (val && typeof val === "object" && (val instanceof L.Layer || typeof val.eachLayer === "function")) {
-                        collectFrom(val);
+                    const obj = window[key];
+                    if (obj && (obj instanceof L.Layer || typeof obj.eachLayer === "function")) {
+                        collectFrom(obj);
                     }
                 } catch (e) {}
             }
             return layers;
         }
+
 
 
         function updateQuickSearch() {
@@ -334,25 +338,26 @@
 
             const allLayers = getAllDistrictLayers();
             const countyMap = new Map();
-            const memberMatches = [];
+            const memberMap = new Map();
 
             allLayers.forEach(layer => {
                 const p = layer.feature.properties;
+                const uid = `${String(p.Chamber || "").trim()}-${Number(p.District_Num)}`;
 
                 // 1. Index counties (stripping "(Part)")
                 String(p.Counties || "").split(",").forEach(c => {
                     const cleanC = c.replace(/\(Part\)/gi, "").trim();
                     if (cleanC && cleanC.toLowerCase().includes(q)) {
-                        if (!countyMap.has(cleanC)) countyMap.set(cleanC, []);
-                        countyMap.get(cleanC).push(layer);
+                        if (!countyMap.has(cleanC)) countyMap.set(cleanC, new Map());
+                        countyMap.get(cleanC).set(uid, layer);
                     }
                 });
 
-                // 2. Match legislator name or district label ("House 79", "Senate 36", "Dist 13", or plain number "79")
-                const chamberDist = `${p.Chamber} ${p.District_Num}`.toLowerCase();
-                const fullDist = `${p.Chamber} District ${p.District_Num}`.toLowerCase();
-                const shortDist = `dist ${p.District_Num}`;
-                const exactNum = String(p.District_Num) === q;
+                // 2. Match legislator name or district label
+                const chamberDist = `${String(p.Chamber || "").trim()} ${Number(p.District_Num)}`.toLowerCase();
+                const fullDist = `${String(p.Chamber || "").trim()} District ${Number(p.District_Num)}`.toLowerCase();
+                const shortDist = `dist ${Number(p.District_Num)}`;
+                const exactNum = String(Number(p.District_Num)) === q;
 
                 if (
                     String(p.Name || "").toLowerCase().includes(q) ||
@@ -361,14 +366,15 @@
                     shortDist.includes(q) ||
                     exactNum
                 ) {
-                    memberMatches.push(layer);
+                    if (!memberMap.has(uid)) {
+                        memberMap.set(uid, layer);
+                    }
                 }
             });
 
             // Render County matches first
-            // 1. COUNTY click handler (highlights all districts in that county)
             Array.from(countyMap.keys()).sort().slice(0, 8).forEach(countyName => {
-                const cLayers = countyMap.get(countyName);
+                const cLayers = Array.from(countyMap.get(countyName).values());
                 const row = document.createElement("div");
                 row.className = "ky-dropdown-item";
                 row.style.fontWeight = "bold";
@@ -384,7 +390,6 @@
                         false,
                         `${countyName} County — All House & Senate Representatives (${cLayers.length})`
                     );
-
                     window._kyQuickSelectedLayers = cLayers;
                     window.highlightKySelection(cLayers);
 
@@ -404,12 +409,13 @@
                 qList.appendChild(row);
             });
 
-            // 2. MEMBER / DISTRICT click handler (highlights that single district)
-            memberMatches.slice(0, 12).forEach(layer => {
+            // Render Member & District matches (strictly one row per district)
+            Array.from(memberMap.values()).slice(0, 12).forEach(layer => {
                 const p = layer.feature.properties;
                 const row = document.createElement("div");
                 row.className = "ky-dropdown-item";
                 row.textContent = `${p.Chamber} Dist. ${p.District_Num}: ${p.Name} (${p.Party}) — ${p.Counties}`;
+
                 row.addEventListener("click", () => {
                     qInput.value = `${p.Name} (${p.Chamber} ${p.District_Num})`;
                     qList.style.display = "none";
@@ -420,24 +426,9 @@
                 qList.appendChild(row);
             });
 
-
-            // Render Member & District matches
-            memberMatches.slice(0, 12).forEach(layer => {
-                const p = layer.feature.properties;
-                const row = document.createElement("div");
-                row.className = "ky-dropdown-item";
-                row.textContent = `${p.Chamber} Dist. ${p.District_Num}: ${p.Name} (${p.Party}) — ${p.Counties}`;
-                row.addEventListener("click", () => {
-                    qInput.value = `${p.Name} (${p.Chamber} ${p.District_Num})`;
-                    qList.style.display = "none";
-                    window.renderKyResultsTable([layer], true, true);
-                    window.zoomToKyLayer(layer, true);
-                });
-                qList.appendChild(row);
-            });
-
             qList.style.display = qList.children.length > 0 ? "block" : "none";
         }
+
 
         qInput.addEventListener("input", updateQuickSearch);
         qInput.addEventListener("focus", updateQuickSearch);
