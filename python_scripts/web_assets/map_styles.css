@@ -1,0 +1,208 @@
+        #ky-filter-panel {
+            position: fixed;
+            top: 12px;
+            left: 52px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+            width: 315px;
+            max-height: 88vh;
+            overflow-y: auto;
+            font-family: Arial, sans-serif;
+            font-size: 12.5px;
+            padding: 10px 12px;
+        }
+        #ky-filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+        #ky-filter-title {
+            font-weight: bold;
+            font-size: 14px;
+            color: #1f2937;
+        }
+        #ky-toggle-btn {
+            background: #e5e7eb;
+            border: none;
+            border-radius: 4px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .ky-filter-group {
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .ky-filter-label {
+            display: block;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 3px;
+        }
+        .ky-search-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 5px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .ky-dropdown-list {
+            display: none;
+            max-height: 155px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-top: none;
+            background: #fff;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+        }
+        .ky-dropdown-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 5px 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 11.5px;
+            line-height: 1.3;
+        }
+        .ky-dropdown-item:hover {
+            background: #f0f7ff;
+        }
+        .ky-selected-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .ky-pill {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+            border-radius: 12px;
+            padding: 2px 7px;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .ky-pill span {
+            cursor: pointer;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        #ky-filter-footer {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        #ky-match-count {
+            font-size: 11.5px;
+            color: #374151;
+            font-weight: bold;
+        }
+        #ky-clear-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 9px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: bold;
+        }
+        #ky-clear-btn:hover {
+            background: #b91c1c;
+        }
+        .ky-match-mode {
+            font-size: 11px;
+            color: #4b5563;
+            margin-bottom: 6px;
+        }
+        
+        /* Make room for the bottom results table under Kentucky */
+         .folium-map {
+             height: 68vh !important;
+         }
+         #ky-filter-panel {
+             max-height: 64vh !important;
+         }
+         #ky-results-drawer {
+             position: fixed;
+             bottom: 0;
+             left: 0;
+             right: 0;
+             height: 32vh;
+             background: #ffffff;
+             border-top: 2px solid #cbd5e1;
+             box-shadow: 0 -3px 10px rgba(0,0,0,0.12);
+             z-index: 999;
+             display: flex;
+             flex-direction: column;
+             font-family: Arial, sans-serif;
+             font-size: 12.5px;
+         }
+         #ky-results-header {
+             background: #f1f5f9;
+             padding: 6px 14px;
+             border-bottom: 1px solid #cbd5e1;
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             font-weight: bold;
+             color: #1e293b;
+         }
+         #ky-results-scroll {
+             overflow-y: auto;
+             flex: 1;
+         }
+         #ky-results-table {
+             width: 100%;
+             border-collapse: collapse;
+             text-align: left;
+         }
+         #ky-results-table th {
+             position: sticky;
+             top: 0;
+             background: #e2e8f0;
+             color: #1e293b;
+             padding: 6px 10px;
+             font-size: 12px;
+             border-bottom: 1px solid #cbd5e1;
+             z-index: 2;
+         }
+         #ky-results-table td {
+             padding: 6px 10px;
+             border-bottom: 1px solid #e5e7eb;
+             vertical-align: top;
+         }
+         #ky-results-table tbody tr {
+             cursor: pointer;
+         }
+         #ky-results-table tbody tr:hover {
+             background: #fef3c7;
+         }
+         .ky-party-badge {
+             display: inline-block;
+             padding: 1px 6px;
+             border-radius: 4px;
+             color: #fff;
+             font-size: 11px;
+             font-weight: bold;
+         }     
+        .leaflet-attribution-flag { 
+        -ah-display: none !important; 
+        }
+

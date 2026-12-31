@@ -1,0 +1,58 @@
+    <div id="ky-filter-panel">
+        <div id="ky-filter-header">
+            <span id="ky-filter-title">Filter Committees &amp; Caucuses</span>
+            <button id="ky-toggle-btn" type="button">Hide</button>
+        </div>
+       
+            <div id="ky-filter-body">
+        <div id="ky-quick-search-wrap" class="ky-filter-group" style="border-bottom:1px solid #cbd5e1; padding-bottom:9px; margin-bottom:9px;">
+            <label class="ky-filter-label" style="color:#1e3a8a;">Quick Search: County, Member, or District</label>
+            <input type="text" id="ky-quick-search-input" class="ky-search-input" placeholder="e.g., Jefferson, Stivers, House 79, Dist 13..." autocomplete="off">
+            <div id="ky-quick-search-list" class="ky-dropdown-list"></div>
+        </div>
+
+            <div class="ky-match-mode">
+                Match mode:
+                <label style="margin-left:4px; cursor:pointer;">
+                    <input type="radio" name="kyMatchMode" value="ANY" checked> Any selected (OR)
+                </label>
+                <label style="margin-left:6px; cursor:pointer;">
+                    <input type="radio" name="kyMatchMode" value="ALL"> All selected (AND)
+                </label>
+            </div>
+            __FILTER_BLOCKS__
+            <div id="ky-filter-footer">
+                <span id="ky-match-count">No active filters</span>
+                <button id="ky-clear-btn" type="button">Clear All</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="ky-results-drawer">
+    <div id="ky-results-header">
+        <span id="ky-table-title">Filtered Legislators (Select a committee or caucus above to populate table)</span>
+        <span style="font-size:11px; font-weight:normal; color:#475569;">Tip: Click any row to zoom to district</span>
+    </div>
+    <div id="ky-results-scroll">
+        <table id="ky-results-table">
+            <thead>
+                <tr>
+                    <th style="width:70px;">District</th>
+                    <th style="width:185px;">Legislator</th>
+                    <th style="width:210px;">Counties &amp; Home City</th>
+                    <th style="width:220px;">Contact</th>
+                    <th>Standing Committees</th>
+                    <th>Caucuses</th>
+                </tr>
+            </thead>
+            <tbody id="ky-results-tbody">
+                <tr>
+                    <td colspan="6" style="text-align:center; color:#64748b; padding:18px;">
+                        Use the filter box in the top-left to select one or more committees or caucuses.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
