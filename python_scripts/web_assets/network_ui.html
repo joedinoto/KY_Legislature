@@ -5,15 +5,33 @@
         <a href="tenure.html" style="background:#0d9488;">Tenure Timeline &rarr;</a>
     </div>
 </div>
+
 <div id="bf-controls">
-    <label><strong>Min Shared Members:</strong> <input type="range" id="bf-min-shared" min="1" max="15" value="4"> <span id="bf-min-val">4</span></label>
+    <label><strong>Min Shared:</strong> <input type="range" id="bf-min-shared" min="1" max="15" value="4" style="width:90px;"> <span id="bf-min-val">4</span></label>
     <label><input type="checkbox" class="bf-type" value="Standing Committee" checked> Standing</label>
     <label><input type="checkbox" class="bf-type" value="Caucus" checked> Caucuses</label>
     <label><input type="checkbox" class="bf-type" value="Interim Committee" checked> Interim</label>
     <label><input type="checkbox" class="bf-type" value="Statutory / Special"> Statutory/Special</label>
-    <input type="text" id="bf-search" placeholder="Highlight committee or caucus..." style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:4px; width:210px;">
+    <select id="bf-sort" style="padding:4px 6px; border:1px solid #cbd5e1; border-radius:4px;">
+        <option value="hub">Order: BioFabric Hub Sweep</option>
+        <option value="isolated">Order: Most Isolated First</option>
+        <option value="leaders">Order: Most Chamber Leaders</option>
+        <option value="tenure">Order: Highest Avg Tenure</option>
+        <option value="size">Order: Largest Membership</option>
+    </select>
+    <select id="bf-question" style="padding:4px 6px; border:1px solid #2563eb; border-radius:4px; background:#eff6ff; font-weight:bold; color:#1e3a8a;">
+        <option value="">Ask the Network...</option>
+        <option value="isolated">Most Isolated Groups (Fewest Overlaps)</option>
+        <option value="leader_count">Most Chamber Leaders (Raw Count)</option>
+        <option value="leader_pct">Highest % Chamber Leadership</option>
+        <option value="chairs">Most Committee Chairs ("Power Brokers")</option>
+        <option value="tenure">Highest Average Member Tenure (Yrs)</option>
+    </select>
+    <input type="text" id="bf-search" placeholder="Highlight group..." style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:4px; width:165px;">
     <span id="bf-stats" style="margin-left:auto; color:#475569;"></span>
 </div>
+
+
 <div id="bf-main">
     <div id="bf-scroll"><canvas id="bf-canvas"></canvas></div>
     <div id="bf-inspector">

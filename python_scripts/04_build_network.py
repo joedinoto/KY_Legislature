@@ -20,6 +20,44 @@ GROUP_COLS = [
     ("Statutory_Special_Committees", "Statutory / Special"),
 ]
 
+CURRENT_YEAR = 2026
+
+CHAMBER_LEADERS_BY_DISTRICT = {
+    ("Senate", 25): "Senate President",
+    ("Senate", 9): "President Pro Tempore",
+    ("Senate", 16): "Majority Floor Leader",
+    ("Senate", 4): "Majority Caucus Chair",
+    ("Senate", 32): "Majority Whip",
+    ("Senate", 33): "Minority Floor Leader",
+    ("Senate", 13): "Minority Caucus Chair",
+    ("Senate", 19): "Minority Whip",
+    ("House", 59): "Speaker of the House",
+    ("House", 80): "Speaker Pro Tempore",
+    ("House", 1): "Majority Floor Leader",
+    ("House", 7): "Majority Caucus Chair",
+    ("House", 33): "Majority Whip",
+    ("House", 43): "Minority Floor Leader",
+    ("House", 75): "Minority Caucus Chair",
+    ("House", 42): "Minority Whip",
+}
+
+def calc_total_years(service_str):
+    if pd.isna(service_str) or not str(service_str).strip():
+        return 1
+    years = set()
+    for m in re.finditer(r"(\d{4})\s*-\s*(\d{2,4}|Present)", str(service_str), flags=re.IGNORECASE):
+        start = int(m.group(1))
+        end_tok = m.group(2).strip()
+        if end_tok.lower() == "present":
+            end = CURRENT_YEAR
+        else:
+            num = int(end_tok)
+            end = (1900 + num if num >= 80 else 2000 + num) if num < 100 else num
+        years.update(range(start, max(start, end) + 1))
+    return max(1, len(years))
+
+
+
 def normalize_group_name(raw_item):
     cleaned = re.sub(
         r"\s*\([^)]*(?:Member|Chair|Vice|Ex-Officio)[^)]*\)\s*$",
@@ -29,17 +67,41 @@ def normalize_group_name(raw_item):
     )
     return cleaned.strip()
 
+def count_chaired_groups(row):
+    """Counts how many committees/caucuses this legislator chairs or co-chairs."""
+    count = 0
+    for col, _ in GROUP_COLS:
+        val = row.get(col)
+        if pd.isna(val) or not str(val).strip():
+            continue
+        for part in str(val).split("|"):
+            match = re.search(r"\(([^)]*)\)\s*$", part.strip())
+            if match:
+                role_str = match.group(1).strip()
+                if re.search(r"\b(?:Co-)?Chair\b", role_str, flags=re.IGNORECASE) and not re.search(r"Vice", role_str, flags=re.IGNORECASE):
+                    count += 1
+    return count
+
 def build_biofabric_data(df):
     groups = dict()
 
     for _, row in df.iterrows():
+        chamber = str(row["Chamber"]).strip()
+        district = int(row["District"])
+        leader_title = CHAMBER_LEADERS_BY_DISTRICT.get((chamber, district), "")
+        total_years = calc_total_years(row.get("Service"))
+        chaired_count = count_chaired_groups(row)
+
         leg_info = {
             "name": str(row["Name"]).strip(),
-            "chamber": str(row["Chamber"]).strip(),
-            "district": int(row["District"]),
+            "chamber": chamber,
+            "district": district,
             "party": str(row.get("Party", "")).strip(),
+            "leader_title": leader_title,
+            "total_years": total_years,
+            "chaired_count": chaired_count,
         }
-        leg_id = f"{leg_info['chamber']}-{leg_info['district']}"
+        leg_id = f"{chamber}-{district}"
 
         for col, gtype in GROUP_COLS:
             val = row.get(col)
@@ -105,20 +167,31 @@ def build_biofabric_data(df):
     nodes_out = list()
     for idx, k in enumerate(ordered_keys):
         g = groups[k]
+        mem_list = sorted(
+            g["members"].values(),
+            key=lambda x: (x["chamber"], x["district"]),
+        )
+        m_count = len(mem_list)
+        leaders = [m for m in mem_list if m["leader_title"]]
+        chairs = [m for m in mem_list if m["chaired_count"] > 0]
+        avg_yrs = round(sum(m["total_years"] for m in mem_list) / m_count, 1) if m_count else 0.0
+
         nodes_out.append({
             "id": k,
             "row": idx,
             "name": g["name"],
             "type": g["type"],
-            "member_count": len(g["members"]),
+            "member_count": m_count,
             "degree": degree[k],
-            "members": sorted(
-                g["members"].values(),
-                key=lambda x: (x["chamber"], x["district"]),
-            ),
+            "leader_count": len(leaders),
+            "leader_pct": round((len(leaders) / m_count) * 100, 1) if m_count else 0.0,
+            "chair_members_count": len(chairs),
+            "avg_years": avg_yrs,
+            "members": mem_list,
         })
 
     return {"nodes": nodes_out, "edges": edges}
+
 
 def main():
     df = pd.read_csv(CSV_FILE)
