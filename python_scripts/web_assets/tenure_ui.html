@@ -1,0 +1,85 @@
+<div id="ten-topbar">
+    <h1>Kentucky General Assembly &mdash; Legislative Service &amp; Tenure Gantt Chart</h1>
+    <div class="ten-nav-links">
+        <a href="index.html" class="ten-nav-btn">&larr; District Map</a>
+        <a href="network.html" class="ten-nav-btn" style="background:#7c3aed;">Committee Network</a>
+    </div>
+</div>
+
+<div id="ten-controls">
+    <div class="ten-ctrl-group">
+        <label for="ten-group-type">Committee / Caucus:</label>
+        <select id="ten-group-type">
+            <option value="ALL">All Types</option>
+            <option value="Standing_Committees">Standing Committees</option>
+            <option value="Caucuses">Caucuses</option>
+            <option value="Interim_Committees">Interim Committees</option>
+            <option value="Statutory_Special_Committees">Statutory / Special</option>
+        </select>
+        <select id="ten-group-name" style="max-width: 250px;">
+            <option value="ALL">-- All Committees &amp; Caucuses --</option>
+        </select>
+    </div>
+
+    <div class="ten-ctrl-group">
+        <label for="ten-chamber">Chamber:</label>
+        <select id="ten-chamber">
+            <option value="ALL">All Legislators (138)</option>
+            <option value="House">House Only (100)</option>
+            <option value="Senate">Senate Only (38)</option>
+        </select>
+    </div>
+
+    <div class="ten-ctrl-group">
+        <label for="ten-party">Party:</label>
+        <select id="ten-party">
+            <option value="ALL">All Parties</option>
+            <option value="Republican">Republican</option>
+            <option value="Democrat">Democrat</option>
+        </select>
+    </div>
+
+    <div class="ten-ctrl-group">
+        <label for="ten-sort">Sort By:</label>
+        <select id="ten-sort">
+            <option value="total_desc">Longest Total Service</option>
+            <option value="start_asc">Earliest Start Year</option>
+            <option value="current_desc">Longest Current Chamber Tenure</option>
+            <option value="district_asc">District Number</option>
+            <option value="name_asc">Last Name (A &rarr; Z)</option>
+        </select>
+    </div>
+
+    <div class="ten-ctrl-group">
+        <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" id="ten-switch-only">
+            Switched Chambers Only
+        </label>
+    </div>
+
+    <div class="ten-legend">
+        <div class="leg-item"><span class="leg-solid-r"></span><span class="leg-solid-d"></span> Current Chamber</div>
+        <div class="leg-item"><span class="leg-dotted"></span> Prior Service in Opposite Chamber</div>
+    </div>
+</div>
+
+<div id="ten-summary-bar">
+    <span id="ten-count-label">Loading legislators...</span>
+    <span>Tip: Hover over any timeline bar for exact term dates; click a name to open their official LRC profile.</span>
+</div>
+
+<div id="ten-chart-wrap">
+    <table class="ten-table">
+        <thead>
+            <tr>
+                <th style="width:250px;">Legislator &amp; Current District</th>
+                <th style="width:75px; text-align:center;">Total Yrs</th>
+                <th>
+                    <div class="ten-axis-header" id="ten-axis-header"></div>
+                </th>
+            </tr>
+        </thead>
+        <tbody id="ten-tbody"></tbody>
+    </table>
+</div>
+
